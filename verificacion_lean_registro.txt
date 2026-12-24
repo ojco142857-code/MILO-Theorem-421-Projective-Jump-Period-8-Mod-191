@@ -1,0 +1,17 @@
+﻿Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== VERIFICACION LEAN 4.36.0 + MATHLIB (SERIE, LEAN_NUM_THREADS=1, -j 1) ===
+FECHA_LOCAL_HONDA: 2026-12-23 18:29:25
+PAQUETE: 101_Teorema_421_Salto_Mod191 (Teorema #421 - salto)
+--- Archivo 1: Teorema421SaltoMod191.lean ---
+'MILO.Codigo04B4.salto' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_1: 0
+--- Archivo 2: Teorema421SaltoMod191Verificado.lean ---
+'MILO.Codigo04B4.salto' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema421Verificado.norma_exacta_step_y_raw_421' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema421Verificado.linealidad_step_y_salto_iterado_421' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema421Verificado.doble_salto_16_y_orden_proyectivo_8_421' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema421Verificado.inercia_191_y_escala_no_nula_421' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema421Verificado.ceros_imaginarios_mod8_421' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema421Verificado.teorema_421_maestro' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

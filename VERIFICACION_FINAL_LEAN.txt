@@ -1,0 +1,67 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #421 de MILO (salto)
+================================================================================
+
+Fecha local (Honda, Tolima, Colombia): 2026-12-23
+Paquete: 101_Teorema_421_Salto_Mod191
+Fuente oficial en MILO: FORMAL_N3/Codigo04_Bloque4_RaicesYFase.lean (lineas 30-36)
+Seccion: Codigo #4 (Bloque 4 - Raices y fase mod 191)
+Entorno: Lean 4.36.0 (v4.36.0) + Mathlib, compilacion en serie
+Configuracion de recursos: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+1. COMPILACION FORMAL EN LEAN 4.36.0 + MATHLIB
+--------------------------------------------------------------------------------
+Archivo 1 (extracto puro): Teorema421SaltoMod191.lean
+  EXIT_CODE_1: 0
+  Axiomas (#print axioms):
+    - MILO.Codigo04B4.salto:
+      [propext, Quot.sound]
+
+Archivo 2 (objetivo Lake verificado): Teorema421SaltoMod191Verificado.lean
+  EXIT_CODE_2: 0
+  Axiomas (#print axioms):
+    - MILO.Codigo04B4.salto:
+      [propext, Quot.sound]
+    - MILO.Teorema421Verificado.norma_exacta_step_y_raw_421:
+      [propext, Quot.sound]
+    - MILO.Teorema421Verificado.linealidad_step_y_salto_iterado_421:
+      [propext, Quot.sound]
+    - MILO.Teorema421Verificado.doble_salto_16_y_orden_proyectivo_8_421:
+      [propext, Quot.sound]
+    - MILO.Teorema421Verificado.inercia_191_y_escala_no_nula_421:
+      [propext, Quot.sound]
+    - MILO.Teorema421Verificado.ceros_imaginarios_mod8_421:
+      [propext, Quot.sound]
+    - MILO.Teorema421Verificado.teorema_421_maestro:
+      [propext, Quot.sound]
+
+Auditoria de limpieza formal:
+  - Errores de compilacion: 0
+  - Advertencias: 0
+  - sorry: 0
+  - sorryAx: 0
+  - native_decide: 0
+  - Axiomas no estandar: 0
+  - Procesos Lean activos al finalizar: LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+2. VERIFICACION SIMBOLICA INDEPENDIENTE EN SYMPY 1.14.0
+--------------------------------------------------------------------------------
+Script: PRUEBAS/verificar_teorema_421_sympy.py
+Resultado: ALL_OK
+Comprobaciones verificadas en aritmetica exacta:
+  - 191 primo inerte (191 == 3 mod 4), 191 + 1 = 192 = 16 * 12, 7^2 + 24^2 = 25^2.
+  - -(25)^8 == 55 (mod 191), 25^16 == 160 (mod 191), 25 * 107 == 1 (mod 191).
+  - Orbita raw(0..8) verificada, raw(8) = (55, 0), Im(raw(k)) != 0 para 1 <= k <= 7.
+  - Norma exacta 25^(2n) y equivalencia (raw n).2 = 0 <-> 8 | n.
+
+--------------------------------------------------------------------------------
+3. ALCANCE HONESTO
+--------------------------------------------------------------------------------
+Certifica incondicionalmente el Teorema #421 (salto), sus cinco motores
+estructurales y el Teorema Maestro del paquete.
+No incluye las proyecciones posteriores del Codigo #4, no cierra globalmente
+Nivel 3 (N3) ni resuelve el problema 9/9 para omega(E) >= 4.
+================================================================================

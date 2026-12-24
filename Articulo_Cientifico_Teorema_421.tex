@@ -1,0 +1,161 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Ley de salto proyectivo de período $8$ en $\mathbb{F}_{191}[i]$ para la recurrencia gaussiana del Código \#4}}\\[0.35em]
+{\large Teorema \#421 del Índice Maestro de MILO (\path{salto})}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 23 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el Bloque~4 del Código~\#4 de MILO (\path{FORMAL_N3/Codigo04_Bloque4_RaicesYFase.lean}), el control de fases gaussianas en el nivel $N_3$ del problema del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos positivos ($9/9$) se apoya en la iteración lineal $\mathrm{step}(x, y) = (-7 x + 24 y,\ -24 x - 7 y)$ sobre $R^2 = (\mathbb{Z}/191\mathbb{Z})^2 \cong \mathbb{F}_{191^2}$, correspondiente a la multiplicación por el entero gaussiano $-7 - 24 i$ de norma $7^2 + 24^2 = 25^2 = 625$. El Teorema~\#421 (\path{MILO.Codigo04B4.salto}) demuestra que la órbita $\mathrm{raw}(n) = \mathrm{step}^n(1, 0)$ obedece para todo $n \in \mathbb{N}$ la ley de salto exacto $\mathrm{raw}(n + 8) = \mathrm{sc}(-25^8,\ \mathrm{raw}(n))$, donde $-25^8 \equiv 55 \pmod{191}$. El presente artículo desarrolla la estructura algebraica de esta recurrencia y certifica formalmente en Lean~4.36.0 + Mathlib cinco motores estructurales adicionales: norma exacta $25^{2n}$, ley iterada general $\mathrm{raw}(8 t + b) = \mathrm{sc}((-1)^t 25^{8t},\ \mathrm{raw}(b))$, doble salto positivo $\mathrm{raw}(n + 16) = \mathrm{sc}(25^{16},\ \mathrm{raw}(n))$ junto con minimalidad proyectiva del período $8$, inercia del primo $191 \equiv 3 \pmod 4$ en $\mathbb{Z}[i]$ e invertibilidad explícita $25 \cdot 107 \equiv 1 \pmod{191}$, y caracterización global de ceros imaginarios $(\mathrm{raw}(n))_2 = 0 \iff 8 \mid n$, todo corroborado en SymPy~1.14.0.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_3$, código \#4, enteros gaussianos módulo $191$, periodicidad proyectiva de orden $8$, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$) constituye un problema clásico de la geometría diofántica~\cite{bremner1999,cain2019,romeyamagishi2021,auelsinger2024}. En el programa MILO, tras el cierre formal de Nivel~1 ($N_1$) y Nivel~2 ($N_2$), el Bloque~4 del Código~\#4 (\path{FORMAL_N3/Codigo04_Bloque4_RaicesYFase.lean}) analiza la evolución de fases gaussianas módulo $191$ para reducir una familia infinita de exponentes a solo $8$ clases residuales.
+
+En este módulo, sobre $R = \mathbb{Z}/191\mathbb{Z}$, se definen el operador lineal $\mathrm{step}(x, y) = (-7 x + 24 y,\ -24 x - 7 y)$, la órbita $\mathrm{raw}(0) = (1, 0)$, $\mathrm{raw}(n + 1) = \mathrm{step}(\mathrm{raw}(n))$, y el escalado diagonal $\mathrm{sc}(s, (x, y)) = (s x, s y)$. El Teorema~\#421 (líneas 30--36) fija el salto fundamental de longitud $8$:
+
+\begin{quote}
+\textbf{Teorema \#421.} \emph{Para \path{MILO.Codigo04B4.salto}, cualquiera sea $n \in \mathbb{N}$, se cumple en $R \times R = (\mathbb{Z}/191\mathbb{Z})^2$:}
+\[
+  \mathrm{raw}(n + 8) = \mathrm{sc}\!\left(-(25 : R)^8,\ \mathrm{raw}(n)\right).
+\]
+\end{quote}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Este trabajo certifica incondicionalmente la ley de salto de período $8$ del Teorema~\#421, la fórmula iterada $\mathrm{raw}(8 t + b)$, el doble salto de período $16$, la inercia de $191$ en $\mathbb{Z}[i]$ y la equivalencia $(\mathrm{raw}(n))_2 = 0 \iff 8 \mid n$. No agota las proyecciones posteriores del Código~\#4 (\path{etiqueta}, \path{filas_codigo}), no cierra globalmente Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Estructura gaussiana en $\mathbb{F}_{191}[i]$ y demostración del Teorema \#421}
+
+Puesto que $191$ es primo y satisface $191 \equiv 3 \pmod 4$, el entero $-1 \equiv 190 \pmod{191}$ es un no residuo cuadrático en $\mathbb{Z}/191\mathbb{Z}$. En consecuencia, $191$ es inerte en $\mathbb{Z}[i]$ y el anillo $R \times R$ dotado del producto complejo es isomorfo al cuerpo finito $\mathbb{F}_{191^2}$. Su grupo unitario $U_1(\mathbb{F}_{191^2}) = \{(x, y) : x^2 + y^2 = 1\}$ es cíclico de orden $191 + 1 = 192 = 16 \cdot 12$.
+
+El operador $\mathrm{step}(x, y) = (-7 x + 24 y,\ -24 x - 7 y)$ coincide exactamente con la multiplicación por $\alpha = -7 - 24 i \in \mathbb{Z}[i]$, cuya norma vale $(-7)^2 + (-24)^2 = 49 + 576 = 625 = 25^2$. En $\mathbb{Z}/191\mathbb{Z}$, el elemento $25$ es invertible con inverso exacto $107$ ($25 \cdot 107 = 2\,675 = 14 \cdot 191 + 1 \equiv 1 \pmod{191}$), y el factor de escala del salto vale
+\[
+  -(25 : R)^8 = 55 \in \mathbb{Z}/191\mathbb{Z}, \qquad (25 : R)^{16} = 55^2 \bmod 191 = 160 \in \mathbb{Z}/191\mathbb{Z}.
+\]
+La demostración del Teorema~\#421 procede por inducción sobre $n \in \mathbb{N}$:
+\begin{itemize}
+  \item \emph{Caso base ($n = 0$):} la evaluación directa de $8$ pasos desde $(1, 0)$ (Tabla~1) entrega $\mathrm{raw}(8) = (55, 0) = \mathrm{sc}(-(25 : R)^8,\ (1, 0))$.
+  \item \emph{Paso inductivo ($n \to n + 1$):} suponiendo $\mathrm{raw}(n + 8) = \mathrm{sc}(s, \mathrm{raw}(n))$ con $s = -(25 : R)^8$, la homogeneidad lineal $\mathrm{step}(\mathrm{sc}(s, z)) = \mathrm{sc}(s, \mathrm{step}(z))$ produce
+  \begin{align*}
+    \mathrm{raw}(n + 1 + 8) &= \mathrm{step}(\mathrm{raw}(n + 8)) = \mathrm{step}(\mathrm{sc}(s, \mathrm{raw}(n))) \\
+    &= \mathrm{sc}(s, \mathrm{step}(\mathrm{raw}(n))) = \mathrm{sc}(s, \mathrm{raw}(n + 1)).
+  \end{align*}
+\end{itemize}
+
+\begin{center}
+{\small
+\begin{tabular}{|r|r|r|r|r|r|r|r|r|r|}
+\hline
+$k$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ \\
+\hline
+$\mathrm{Re}(\mathrm{raw}(k))$ & $1$ & $184$ & $46$ & $102$ & $0$ & $44$ & $148$ & $33$ & $55$ \\
+$\mathrm{Im}(\mathrm{raw}(k))$ & $0$ & $167$ & $145$ & $173$ & $161$ & $19$ & $148$ & $187$ & $0$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Órbita exacta $\mathrm{raw}(0), \dots, \mathrm{raw}(8)$ en $(\mathbb{Z}/191\mathbb{Z})^2$: único retorno al eje real en $k = 8$.}
+\end{center}
+
+\section{Motores estructurales certificados}
+
+El módulo \path{Teorema421SaltoMod191Verificado.lean} certifica cinco motores estructurales sobre el Teorema~\#421:
+
+\begin{enumerate}
+  \item \textbf{Motor 1 — Norma exacta (\path{norma_exacta_step_y_raw_421}):} Demuestra $7^2 + 24^2 = 25^2$, la ley $(\mathrm{step}(z))_1^2 + (\mathrm{step}(z))_2^2 = 25^2 (z_1^2 + z_2^2)$ y, por inducción, $(\mathrm{raw}(n))_1^2 + (\mathrm{raw}(n))_2^2 = 25^{2n}$ en $\mathbb{Z}/191\mathbb{Z}$ para todo $n \in \mathbb{N}$.
+  \item \textbf{Motor 2 — Homogeneidad y salto iterado (\path{linealidad_step_y_salto_iterado_421}):} Certifica $\mathrm{step}(\mathrm{sc}(s, z)) = \mathrm{sc}(s, \mathrm{step}(z))$, la composición $\mathrm{sc}(s_1, \mathrm{sc}(s_2, z)) = \mathrm{sc}(s_1 s_2, z)$ y la fórmula cerrada
+  \[
+    \mathrm{raw}(8 t + b) = \mathrm{sc}\!\left((-1)^t \cdot 25^{8t},\ \mathrm{raw}(b)\right) \qquad (\forall t, b \in \mathbb{N}),
+  \]
+  que alimenta directamente el teorema \path{etiqueta} del Bloque~4 del Código~\#4.
+  \item \textbf{Motor 3 — Doble salto de período $16$ y minimalidad de $8$ (\path{doble_salto_16_y_orden_proyectivo_8_421}):} Aplicando dos veces \path{salto} se obtiene $\mathrm{raw}(n + 16) = \mathrm{sc}(25^{16}, \mathrm{raw}(n))$ (signo positivo). Además, para todo $k \in \{1, \dots, 7\}$, $(\mathrm{raw}(k))_2 \neq 0$, confirmando que $8$ es el orden proyectivo exacto (orden multiplicativo $16$ de $\alpha / 25$ en $U_1(\mathbb{F}_{191^2})$).
+  \item \textbf{Motor 4 — Inercia de $191$ e invertibilidad explícita (\path{inercia_191_y_escala_no_nula_421}):} Certifica $\forall x \in \mathbb{Z}/191\mathbb{Z},\ x^2 \neq -1$, $191 \equiv 3 \pmod 4$, $191 + 1 = 16 \cdot 12$, $-(25 : R)^8 = 55$ y el inverso modular exacto $25 \cdot 107 = 1$ en $\mathbb{Z}/191\mathbb{Z}$.
+  \item \textbf{Motor 5 — Ceros imaginarios globales (\path{ceros_imaginarios_mod8_421}):} Usando el inverso explícito $(-1)^t 107^{8t}$ del escalar de salto, demuestra la caracterización universal $(\mathrm{raw}(n))_2 = 0 \iff 8 \mid n$ para todo $n \in \mathbb{N}$.
+\end{enumerate}
+
+\section{Aritmética de escalas en $\mathbb{Z}/191\mathbb{Z}$ y enlace con el Código \#4}
+
+En el archivo oficial \path{FORMAL_N3/Codigo04_Bloque4_RaicesYFase.lean}, el Teorema~\#421 (\path{salto}) es la pieza que permite demostrar \path{etiqueta}: para toda proyección lineal $\mathrm{proj}_{e,f} : R \times R \to R$, la homogeneidad $\mathrm{proj}_{e,f}(\mathrm{sc}(s, z)) = s\,\mathrm{proj}_{e,f}(z)$ combinada con la ley iterada del Motor~2 reduce el cálculo sobre todo $n = 8 t + b$ a las $8$ etiquetas finitas $\mathrm{lab}(b, e, f)$ ($b \in \mathrm{Fin}\,8$). La Tabla~2 sintetiza las constantes modulares exactas en $\mathbb{Z}/191\mathbb{Z}$ que gobiernan este salto.
+
+\begin{center}
+{\small
+\begin{tabular}{|l|r|l|}
+\hline
+\textbf{Constante en $\mathbb{Z}/191\mathbb{Z}$} & \textbf{Valor exacto} & \textbf{Papel estructural en el Teorema \#421} \\
+\hline
+$25^{-1} \bmod 191$ & $107$ & Inverso exacto ($25 \cdot 107 = 2\,675 = 14 \cdot 191 + 1$) \\
+$25^2 \bmod 191$ & $52$ & Factor de norma por paso ($\det(\mathrm{step}) = 625 \equiv 52$) \\
+$25^8 \bmod 191$ & $136$ & Escala positiva del bloque de $8$ pasos \\
+$-(25)^8 \bmod 191$ & $55$ & Factor exacto de \path{salto}: $\mathrm{raw}(8) = (55, 0)$ \\
+$25^{16} \bmod 191$ & $160$ & Factor positivo del doble salto ($55^2 \equiv 160$) \\
+\hline
+\end{tabular}
+}
+\tablacaption{Constantes aritméticas exactas en $\mathbb{Z}/191\mathbb{Z}$ asociadas a \path{salto}.}
+\end{center}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La certificación formal se ejecutó en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) en Lean~4.36.0 + Mathlib y se contrastó independientemente en SymPy~1.14.0:
+\begin{itemize}
+  \item Extracto puro: \path{Teorema421SaltoMod191.lean} (\path{EXIT_CODE_1 = 0}).
+  \item Objetivo Lake: \path{Teorema421SaltoMod191Verificado.lean} (cinco motores y Teorema Maestro, \path{EXIT_CODE_2 = 0}).
+  \item Comprobación simbólica: \path{PRUEBAS/verificar_teorema_421_sympy.py} (salida \path{ALL_OK}).
+\end{itemize}
+Todas las declaraciones compilaron con \path{0} errores, \path{0} advertencias, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}, empleando únicamente \path{[propext, Quot.sound]} (sin \path{Classical.choice}). La Tabla~3 sintetiza la correspondencia formal.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.5cm}|p{5.1cm}|p{3.6cm}|}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{salto} & Teorema \#421 oficial: $\mathrm{raw}(n+8) = \mathrm{sc}(-25^8, \mathrm{raw}(n))$ & \path{propext}, \path{Quot.sound} \\
+\path{norma_exacta_step_y_raw_421} & Motor 1: norma exacta $25^{2n}$ & \path{propext}, \path{Quot.sound} \\
+\path{linealidad_step_y_salto_iterado_421} & Motor 2: ley iterada $\mathrm{raw}(8t + b)$ & \path{propext}, \path{Quot.sound} \\
+\path{doble_salto_16_y_orden_proyectivo_8_421} & Motor 3: doble salto $16$ y minimalidad $8$ & \path{propext}, \path{Quot.sound} \\
+\path{inercia_191_y_escala_no_nula_421} & Motor 4: inercia $191$ e inverso $25 \cdot 107 = 1$ & \path{propext}, \path{Quot.sound} \\
+\path{ceros_imaginarios_mod8_421} & Motor 5: $(\mathrm{raw}(n))_2 = 0 \iff 8 \mid n$ & \path{propext}, \path{Quot.sound} \\
+\path{teorema_421_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean~4.36.0 + Mathlib.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J.~Cain, \emph{On magic squares of squares}, manuscrito de referencia sobre el problema $3 \times 3$ (2019).
+\bibitem{romeyamagishi2021} N.~Rome y S.~Yamagishi, \emph{On the existence of magic squares of squares}, arXiv:2109.14633 (2021).
+\bibitem{auelsinger2024} A.~Auel y B.~Singer, \emph{Magic squares of squares and rational points on surfaces}, comunicación sobre geometría diofántica de cuadrados mágicos (2024).
+\bibitem{milo421} G.~A.~Rojas Avilés, \emph{Fuente formal en MILO:} \path{FORMAL_N3/Codigo04_Bloque4_RaicesYFase.lean}, líneas 30--36, Teorema~\#421 (\path{MILO.Codigo04B4.salto}).
+\bibitem{demo421} G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema \#421 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_421.pdf} (2026).
+\end{thebibliography}
+
+\end{document}
